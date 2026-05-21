@@ -136,10 +136,11 @@ curl -s -H "Authorization: Bearer $SLACK_BOT_TOKEN" https://slack.com/api/auth.t
 
 결과를 `BOT_USER_ID` 에 채워 다시 Write.
 
-### Step 12. AI 작업 — daemon.py 그대로 카피
+### Step 12. AI 작업 — daemon 파일 그대로 카피
 
 ```bash
 cp templates/scripts/slack-jipsa/daemon.py ~/.claude/scripts/slack-jipsa/daemon.py
+cp templates/scripts/slack-jipsa/event_filter.py ~/.claude/scripts/slack-jipsa/event_filter.py
 ```
 
 **수정 불필요** — 환경 의존 부분은 이미 환경변수로 분리되어 있음. `.env` 만 올바르면 그대로 작동.

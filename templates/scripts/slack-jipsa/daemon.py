@@ -42,6 +42,13 @@ from slack_sdk.socket_mode import SocketModeClient
 from slack_sdk.socket_mode.request import SocketModeRequest
 from slack_sdk.socket_mode.response import SocketModeResponse
 
+from event_filter import (
+    is_other_bot_message,
+    is_other_human_message,
+    is_self_message,
+    should_process_message_event,
+)
+
 SECRETS = Path.home() / '.claude/secrets/slack-jipsa.env'
 SESSIONS_DIR = Path.home() / '.claude/scripts/slack-jipsa/sessions'
 LOGS_DIR = Path.home() / '.claude/scripts/slack-jipsa/logs'
@@ -335,7 +342,6 @@ def handle_message(event: dict) -> None:
     channel = event.get('channel', '')
     ts = event.get('ts', '')
     user = event.get('user', '')
-    bot_id = event.get('bot_id', '')
 
     if not text: return
     if channel != CHANNEL and channel != CHANNEL_DIALOG: return
@@ -343,11 +349,15 @@ def handle_message(event: dict) -> None:
     global _discussion_mode
     is_dialog = (channel == CHANNEL_DIALOG)
     is_miri = (user == MIRI)
-    is_self = (user == BOT or bot_id == BOT)
-    is_other_bot = (not is_miri and not is_self and (user.startswith('U') and user != MIRI))
+    is_self = is_self_message(event, BOT)
+    is_other_bot = is_other_bot_message(event, MIRI, BOT)
+    is_other_human = is_other_human_message(event, MIRI, BOT)
 
     if is_self: return  # 자기 자신 무시
     if not is_dialog and not is_miri: return  # 메인 채널은 사용자만
+    if is_dialog and is_other_human:
+        log('  dialog human message from non-target user - skip response')
+        return
 
     # 단톡 토론 모드 관리 (사용자 발화 기준 ON/OFF)
     if is_dialog and is_miri:
@@ -484,10 +494,12 @@ def on_event(client: SocketModeClient, req: SocketModeRequest) -> None:
     client.send_socket_mode_response(SocketModeResponse(envelope_id=req.envelope_id))
     if req.type != 'events_api': return
     event = req.payload.get('event', {})
-    if event.get('type') == 'message' and not event.get('subtype'):
-        # subtype: 봇 메시지 / 채널 join 등 무시 (None인 일반 메시지만)
-        # 비동기로 처리 (handler 블로킹 방지)
-        threading.Thread(target=handle_message, args=(event,), daemon=True).start()
+    if not should_process_message_event(event):
+        return
+
+    # 일반 사용자 메시지(None)와 토론용 봇 메시지(bot_message)는 처리한다.
+    # message_changed/channel_join 등 운영 이벤트는 여전히 무시한다.
+    threading.Thread(target=handle_message, args=(event,), daemon=True).start()
 
 
 def main() -> None:

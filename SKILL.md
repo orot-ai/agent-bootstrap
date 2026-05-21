@@ -28,6 +28,7 @@ description: 사용자에게 "내 컴퓨터에 사는 에이전트" 셋업을 1:
 - `templates/hooks/append_turn_raw.py` → `~/.claude/hooks/append_turn_raw.py`
 - `templates/hooks/slack-session-summary.sh` → `~/.claude/hooks/slack-session-summary.sh`
 - `templates/scripts/slack-jipsa/daemon.py` → `~/.claude/scripts/slack-jipsa/daemon.py`
+- `templates/scripts/slack-jipsa/event_filter.py` → `~/.claude/scripts/slack-jipsa/event_filter.py`
 
 사용자 환경 결합은 전부 `.env` 와 `~/.claude/settings.json` 의 `env` 섹션으로 처리됩니다. 코드 자체는 절대 수정하지 마세요.
 
@@ -130,7 +131,7 @@ OS별 템플릿이 templates/ 폴더에 없을 수 있습니다. 그 경우 당�
    cp templates/lib/md_to_notion.py ~/.claude/hooks/
    touch ~/.claude/scripts/lib/__init__.py
    ```
-6. **daemon 카피** — `templates/scripts/slack-jipsa/daemon.py` 를 `~/.claude/scripts/slack-jipsa/daemon.py` 로 복사. 수정 불필요 (환경변수로 동작).
+6. **daemon 카피** — `templates/scripts/slack-jipsa/daemon.py` 와 `templates/scripts/slack-jipsa/event_filter.py` 를 `~/.claude/scripts/slack-jipsa/` 로 복사. 수정 불필요 (환경변수로 동작).
 7. **slack_sdk 설치** — `/usr/bin/pip3 install --user slack_sdk` (실패 시 venv. venv 쓰면 Step 8의 run.sh python 경로도 `~/.claude/scripts/slack-jipsa/venv/bin/python` 으로 바꿔야 함)
 8. **run.sh 작성** — daemon 실행 진입점:
    ```bash

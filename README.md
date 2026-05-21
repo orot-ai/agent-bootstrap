@@ -109,7 +109,8 @@ agent-bootstrap/
     │   ├── append_turn_raw.py
     │   └── slack-session-summary.sh
     ├── scripts/slack-jipsa/
-    │   └── daemon.py      ← 슬랙 ↔ 클코 daemon (그대로 카피)
+    │   ├── daemon.py      ← 슬랙 ↔ 클코 daemon (그대로 카피)
+    │   └── event_filter.py
     ├── launchd-daemon.plist.tmpl       ← macOS daemon 자동 시작
     ├── launchd-folder-watch.plist.tmpl ← macOS 폴더 감지
     └── systemd-*.tmpl                  ← Linux systemd 동등 파일
